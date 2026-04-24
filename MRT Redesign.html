@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MRT Jakarta - Moda Raya Terpadu Jakarta</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            mrt: {
+              blue: '#1C4484',
+              blueDark: '#153567',
+              blueMid: '#24539A',
+              blueLight: '#2D64B5',
+              bluePale: '#EBF0F7',
+              blueGhost: '#F5F7FB',
+              green: '#009347',
+              greenDark: '#007A3A',
+              greenLight: '#00B858',
+              greenPale: '#E6F7ED',
+              dark: '#1a1a1a',
+              gray: '#f0f0f0',
+              grayText: '#555555',
+            }
+          },
+          fontFamily: { inter: ['Inter', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: #f0f0f0; color: #1a1a1a; }
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #f0f0f0; }
+    ::-webkit-scrollbar-thumb { background: #ccc; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #aaa; }
+
+    .nav-item { position: relative; }
+    .nav-item:hover .dropdown-menu { display: block; opacity: 1; transform: translateY(0); }
+    .dropdown-menu { display: none; opacity: 0; transform: translateY(-8px); transition: all 0.25s ease; }
+
+    .tab-btn.active { color: #1C4484; border-bottom: 3px solid #1C4484; }
+    .tab-btn { border-bottom: 3px solid transparent; transition: all 0.2s ease; }
+    .tab-btn:hover { color: #1C4484; }
+
+    .tab-content { display: none; animation: fadeIn 0.4s ease; }
+    .tab-content.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .value-card { transition: all 0.3s ease; }
+    .value-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,0.1); }
+
+    .timeline-item::before {
+      content: ''; position: absolute; left: -26px; top: 6px;
+      width: 12px; height: 12px; border-radius: 50%;
+      background: #1C4484; border: 3px solid #fff; box-shadow: 0 0 0 2px #1C4484;
+    }
+
+    .mobile-menu { transform: translateX(100%); transition: transform 0.3s ease; }
+    .mobile-menu.open { transform: translateX(0); }
+    .overlay { opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+    .overlay.open { opacity: 1; pointer-events: auto; }
+
+    .hero-bg {
+      background: linear-gradient(135deg, #1C4484 0%, #24539A 45%, #009347 100%);
+      position: relative; overflow: hidden;
+    }
+    .hero-bg::after {
+      content: ''; position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .lang-btn { transition: all 0.2s ease; }
+    .lang-btn.active-lang { background: #009347; color: white; }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== HEADER (White Only) ==================== -->
+  <header class="bg-white shadow-sm sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 md:px-8 flex items-center justify-between h-16">
+
+      <!-- Logo — Replace src with your MRT logo file -->
+      <a href="#" onclick="showPage('home')" class="flex items-center gap-3 group flex-shrink-0">
+        <!--
+          ============================================
+          Replace "logo-mrt.png" with your actual file,
+          e.g. "images/logo-mrt.png" or "logo-mrt.svg"
+          ============================================
+        -->
+        <img src="Logo-MRT-Jakarta.png" alt="MRT Jakarta" class="h-10 w-auto object-contain">
+      </a>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden lg:flex items-center gap-1">
+        <div class="nav-item">
+          <button onclick="showPage('tentang')" class="px-4 py-2 text-sm font-medium text-mrt-grayText hover:text-mrt-blue rounded-lg hover:bg-blue-50 transition flex items-center gap-1">
+            <span data-i18n="nav_tentang">Tentang</span>
+            <span class="iconify" data-icon="mdi:chevron-down" data-width="16"></span>
+          </button>
+          <div class="dropdown-menu absolute top-full left-0 mt-1 bg-white rounded-xl shadow-xl border border-gray-100 py-2 w-56">
+            <a href="#" onclick="showPage('tentang'); switchTab('visi')" class="block px-4 py-2.5 text-sm text-gray-600 hover:bg-blue-50 hover:text-mrt-blue transition" data-i18n="dd_visimisi">Visi & Misi</a>
+            <a href="#" onclick="showPage('tentang'); switchTab('nilai')" class="block px-4 py-2.5 text-sm text-gray-600 hover:bg-blue-50 hover:text-mrt-blue transition" data-i18n="dd_nilai">Nilai ICAN</a>
+            <a href="#" onclick="showPage('tentang'); switchTab('sejarah')" class="block px-4 py-2.5 text-sm text-gray-600 hover:bg-blue-50 hover:text-mrt-blue transition" data-i18n="dd_sejarah">Sejarah</a>
+            <a href="#" class="block px-4 py-2.5 text-sm text-gray-600 hover:bg-blue-50 hover:text-mrt-blue transition" data-i18n="dd_manajemen">Manajemen</a>
+          </div>
+        </div>
+        <div class="nav-item">
+          <button class="px-4 py-2 text-sm font-medium text-mrt-grayText hover:text-mrt-blue rounded-lg hover:bg-blue-50 transition flex items-center gap-1">
+            <span data-i18n="nav_layanan">Layanan Pelanggan</span>
+            <span class="iconify" data-icon="mdi:chevron-down" data-width="16"></span>
+          </button>
+          <div class="dropdown-menu absolute top-full left-0 mt-1 bg-white rounded-xl shadow-xl border border-gray-100 py-2 w-56">
+            <!-- Replace # with your actual links -->
+            <a href="#" class="block px-4 py-2.5 text-sm text-gray-600 hover:bg-blue-50 hover:text-mrt-blue transition" data-i18n="dd_peta">Peta Rute</a>
+            <a href="#" class="block px-4 py-2.5 text-sm text-gray-600 hover:bg-blue-50 hover:text-mrt-blue transition" data-i18n="dd_jadwal">Jadwal Operasional</a>
+            <a href="#" class="block px-4 py-2.5 text-sm text-gray-600 hover:bg-blue-50 hover:text-mrt-blue transition" data-i18n="dd_tarif">Tarif</a>
+            <a href="#" class="block px-4 py-2.5 text-sm text-gray-600 hover:bg-blue-50 hover:text-mrt-blue transition">FAQ</a>
+          </div>
+        </div>
+
+        <!-- Bisnis — Replace # with your actual link -->
+        <a href="#" class="px-4 py-2 text-sm font-medium text-mrt-grayText hover:text-mrt-blue rounded-lg hover:bg-blue-50 transition" data-i18n="nav_bisnis">Bisnis</a>
+
+        <!-- Hubungi Kami — Replace # with your actual link -->
+        <a href="#" class="px-4 py-2 text-sm font-medium text-mrt-grayText hover:text-mrt-blue rounded-lg hover:bg-blue-50 transition" data-i18n="nav_hubungi">Hubungi Kami</a>
+
+        <!-- Divider -->
+        <div class="w-px h-6 bg-gray-200 mx-1"></div>
+
+        <!-- Language Switcher -->
+        <div class="flex items-center bg-gray-100 rounded-full overflow-hidden">
+          <button onclick="setLang('id')" id="lang-id" class="lang-btn active-lang px-2.5 py-1 text-[11px] font-semibold rounded-full">ID</button>
+          <button onclick="setLang('en')" id="lang-en" class="lang-btn px-2.5 py-1 text-[11px] font-semibold rounded-full text-mrt-grayText hover:text-mrt-dark">EN</button>
+        </div>
+
+        <!-- Divider -->
+        <div class="w-px h-6 bg-gray-200 mx-1"></div>
+
+        <!-- Social Media — Replace # with your actual links -->
+        <div class="flex items-center gap-1">
+          <a href="#" target="_blank" rel="noopener" class="w-8 h-8 rounded-lg flex items-center justify-center text-mrt-grayText hover:text-mrt-blue hover:bg-blue-50 transition" title="Facebook">
+            <span class="iconify" data-icon="mdi:facebook" data-width="18"></span>
+          </a>
+          <a href="#" target="_blank" rel="noopener" class="w-8 h-8 rounded-lg flex items-center justify-center text-mrt-grayText hover:text-mrt-blue hover:bg-blue-50 transition" title="X">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          </a>
+          <a href="#" target="_blank" rel="noopener" class="w-8 h-8 rounded-lg flex items-center justify-center text-mrt-grayText hover:text-mrt-blue hover:bg-blue-50 transition" title="Threads">
+            <span class="iconify" data-icon="simple-icons:threads" data-width="16"></span>
+          </a>
+          <a href="#" target="_blank" rel="noopener" class="w-8 h-8 rounded-lg flex items-center justify-center text-mrt-grayText hover:text-mrt-blue hover:bg-blue-50 transition" title="Instagram">
+            <span class="iconify" data-icon="mdi:instagram" data-width="18"></span>
+          </a>
+          <a href="#" target="_blank" rel="noopener" class="w-8 h-8 rounded-lg flex items-center justify-center text-mrt-grayText hover:text-mrt-blue hover:bg-blue-50 transition" title="YouTube">
+            <span class="iconify" data-icon="mdi:youtube" data-width="18"></span>
+          </a>
+        </div>
+      </nav>
+
+      <!-- Right side (mobile) -->
+      <div class="flex items-center gap-2 lg:hidden">
+        <button class="w-9 h-9 rounded-lg flex items-center justify-center text-mrt-grayText hover:bg-gray-100 transition">
+          <span class="iconify" data-icon="mdi:magnify" data-width="20"></span>
+        </button>
+        <button onclick="toggleMobileMenu()" class="w-9 h-9 rounded-lg flex items-center justify-center text-mrt-grayText hover:bg-gray-100 transition">
+          <span class="iconify" data-icon="mdi:menu" data-width="22"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Overlay -->
+  <div id="mobileOverlay" class="overlay fixed inset-0 bg-black/40 z-50" onclick="toggleMobileMenu()"></div>
+  <div id="mobileMenu" class="mobile-menu fixed top-0 right-0 w-80 h-full bg-white z-50 shadow-2xl overflow-y-auto">
+    <div class="p-5 border-b border-gray-100 flex items-center justify-between">
+      <img src="Logo-MRT-Jakarta.png" alt="MRT Jakarta" class="h-8 w-auto object-contain">
+      <button onclick="toggleMobileMenu()" class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-gray-100">
+        <span class="iconify" data-icon="mdi:close" data-width="20"></span>
+      </button>
+    </div>
+    <nav class="p-4 space-y-1">
+      <a href="#" onclick="showPage('tentang'); toggleMobileMenu()" class="block px-4 py-3 text-sm font-medium text-mrt-grayText hover:bg-blue-50 hover:text-mrt-blue rounded-lg transition" data-i18n="nav_tentang">Tentang</a>
+      <a href="#" class="block px-4 py-3 text-sm font-medium text-mrt-grayText hover:bg-blue-50 hover:text-mrt-blue rounded-lg transition" data-i18n="nav_layanan">Layanan Pelanggan</a>
+      <!-- Replace # with your actual link -->
+      <a href="#" class="block px-4 py-3 text-sm font-medium text-mrt-grayText hover:bg-blue-50 hover:text-mrt-blue rounded-lg transition" data-i18n="nav_bisnis">Bisnis</a>
+      <!-- Replace # with your actual link -->
+      <a href="#" class="block px-4 py-3 text-sm font-medium text-mrt-grayText hover:bg-blue-50 hover:text-mrt-blue rounded-lg transition" data-i18n="nav_hubungi">Hubungi Kami</a>
+    </nav>
+    <div class="px-5 py-3 border-t border-gray-100 flex items-center justify-between">
+      <div class="flex items-center bg-gray-100 rounded-full overflow-hidden">
+        <button onclick="setLang('id')" class="lang-btn-mob active-lang px-3 py-1 text-[11px] font-semibold rounded-full" data-mob-lang="id">ID</button>
+        <button onclick="setLang('en')" class="lang-btn-mob px-3 py-1 text-[11px] font-semibold rounded-full text-mrt-grayText" data-mob-lang="en">EN</button>
+      </div>
+      <div class="flex items-center gap-1">
+        <a href="#" target="_blank" class="w-8 h-8 rounded-lg flex items-center justify-center text-mrt-grayText hover:text-mrt-blue hover:bg-blue-50 transition"><span class="iconify" data-icon="mdi:facebook" data-width="18"></span></a>
+        <a href="#" target="_blank" class="w-8 h-8 rounded-lg flex items-center justify-center text-mrt-grayText hover:text-mrt-blue hover:bg-blue-50 transition"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+        <a href="#" target="_blank" class="w-8 h-8 rounded-lg flex items-center justify-center text-mrt-grayText hover:text-mrt-blue hover:bg-blue-50 transition"><span class="iconify" data-icon="simple-icons:threads" data-width="16"></span></a>
+        <a href="#" target="_blank" class="w-8 h-8 rounded-lg flex items-center justify-center text-mrt-grayText hover:text-mrt-blue hover:bg-blue-50 transition"><span class="iconify" data-icon="mdi:instagram" data-width="18"></span></a>
+        <a href="#" target="_blank" class="w-8 h-8 rounded-lg flex items-center justify-center text-mrt-grayText hover:text-mrt-blue hover:bg-blue-50 transition"><span class="iconify" data-icon="mdi:youtube" data-width="18"></span></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HOME PAGE ==================== -->
+  <div id="page-home">
+    <section class="hero-bg text-white py-20 md:py-32">
+      <div class="max-w-7xl mx-auto px-4 md:px-8 relative z-10">
+        <div class="max-w-2xl">
+          <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-4 py-1.5 text-xs font-medium mb-6 border border-white/20">
+            <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+            <span data-i18n="hero_status">Operasional Normal</span>
+          </div>
+          <h1 class="text-4xl md:text-6xl font-bold leading-tight mb-6">
+            <span data-i18n="hero_title1">Melayani Jakarta</span><br>
+            <span class="text-white/80" data-i18n="hero_title2">dengan Transportasi Modern</span>
+          </h1>
+          <p class="text-white/70 text-base md:text-lg leading-relaxed mb-8 max-w-lg" data-i18n="hero_desc">Moda Raya Terpadu Jakarta menyediakan layanan transportasi publik yang aman, nyaman, dan terpercaya untuk seluruh warga Jakarta.</p>
+          <div class="flex flex-wrap gap-3">
+            <a href="#" onclick="showPage('tentang')" class="inline-flex items-center gap-2 bg-white text-mrt-blue font-semibold px-6 py-3 rounded-xl hover:bg-gray-100 transition shadow-lg">
+              <span data-i18n="hero_btn1">Tentang Kami</span>
+              <span class="iconify" data-icon="mdi:arrow-right" data-width="18"></span>
+            </a>
+            <a href="#" class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 text-white font-medium px-6 py-3 rounded-xl hover:bg-white/20 transition">
+              <span class="iconify" data-icon="mdi:map-marker-outline" data-width="18"></span>
+              <span data-i18n="hero_btn2">Peta Rute</span>
+            </a>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-16">
+          <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/10">
+            <div class="text-2xl md:text-3xl font-bold">13</div>
+            <div class="text-white/60 text-xs mt-1" data-i18n="stat_stasiun">Stasiun Aktif</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/10">
+            <div class="text-2xl md:text-3xl font-bold">15.7<span class="text-lg">km</span></div>
+            <div class="text-white/60 text-xs mt-1" data-i18n="stat_rute">Panjang Rute</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/10">
+            <div class="text-2xl md:text-3xl font-bold">100K+</div>
+            <div class="text-white/60 text-xs mt-1" data-i18n="stat_penumpang">Penumpang/Hari</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/10">
+            <div class="text-2xl md:text-3xl font-bold">05:00</div>
+            <div class="text-white/60 text-xs mt-1" data-i18n="stat_operasi">Jam Operasional</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-16 bg-white">
+      <div class="max-w-7xl mx-auto px-4 md:px-8">
+        <div class="text-center mb-12">
+          <h2 class="text-2xl md:text-3xl font-bold text-mrt-dark mb-3" data-i18n="layanan_title">Layanan Kami</h2>
+          <p class="text-mrt-grayText max-w-lg mx-auto" data-i18n="layanan_desc">Temukan informasi yang Anda butuhkan tentang layanan MRT Jakarta</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <a href="#" class="group bg-gray-50 rounded-2xl p-6 hover:bg-mrt-blue transition duration-300 hover:shadow-xl">
+            <div class="w-12 h-12 bg-mrt-blue/10 rounded-xl flex items-center justify-center mb-4 group-hover:bg-white/20 transition">
+              <span class="iconify text-mrt-blue group-hover:text-white transition" data-icon="mdi:map-marker-path" data-width="24"></span>
+            </div>
+            <h3 class="font-semibold text-mrt-dark group-hover:text-white transition mb-2" data-i18n="svc_peta_title">Peta Rute</h3>
+            <p class="text-sm text-mrt-grayText group-hover:text-white/70 transition" data-i18n="svc_peta_desc">Lihat peta rute lengkap MRT Jakarta dan stasiun-stasiunnya.</p>
+          </a>
+          <a href="#" class="group bg-gray-50 rounded-2xl p-6 hover:bg-mrt-blue transition duration-300 hover:shadow-xl">
+            <div class="w-12 h-12 bg-mrt-blue/10 rounded-xl flex items-center justify-center mb-4 group-hover:bg-white/20 transition">
+              <span class="iconify text-mrt-blue group-hover:text-white transition" data-icon="mdi:clock-outline" data-width="24"></span>
+            </div>
+            <h3 class="font-semibold text-mrt-dark group-hover:text-white transition mb-2" data-i18n="svc_jadwal_title">Jadwal Operasional</h3>
+            <p class="text-sm text-mrt-grayText group-hover:text-white/70 transition" data-i18n="svc_jadwal_desc">Informasi jadwal keberangkatan dan kedatangan kereta.</p>
+          </a>
+          <a href="#" class="group bg-gray-50 rounded-2xl p-6 hover:bg-mrt-blue transition duration-300 hover:shadow-xl">
+            <div class="w-12 h-12 bg-mrt-blue/10 rounded-xl flex items-center justify-center mb-4 group-hover:bg-white/20 transition">
+              <span class="iconify text-mrt-blue group-hover:text-white transition" data-icon="mdi:credit-card-outline" data-width="24"></span>
+            </div>
+            <h3 class="font-semibold text-mrt-dark group-hover:text-white transition mb-2" data-i18n="svc_tarif_title">Tarif & Pembayaran</h3>
+            <p class="text-sm text-mrt-grayText group-hover:text-white/70 transition" data-i18n="svc_tarif_desc">Cek tarif perjalanan dan metode pembayaran yang tersedia.</p>
+          </a>
+          <a href="#" class="group bg-gray-50 rounded-2xl p-6 hover:bg-mrt-green transition duration-300 hover:shadow-xl">
+            <div class="w-12 h-12 bg-mrt-green/10 rounded-xl flex items-center justify-center mb-4 group-hover:bg-white/20 transition">
+              <span class="iconify text-mrt-green group-hover:text-white transition" data-icon="mdi:help-circle-outline" data-width="24"></span>
+            </div>
+            <h3 class="font-semibold text-mrt-dark group-hover:text-white transition mb-2" data-i18n="svc_help_title">Pusat Bantuan</h3>
+            <p class="text-sm text-mrt-grayText group-hover:text-white/70 transition" data-i18n="svc_help_desc">Pertanyaan umum dan panduan penggunaan MRT Jakarta.</p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-16 bg-mrt-gray">
+      <div class="max-w-7xl mx-auto px-4 md:px-8">
+        <div class="flex items-center justify-between mb-10">
+          <div>
+            <h2 class="text-2xl md:text-3xl font-bold text-mrt-dark mb-2" data-i18n="news_title">Berita Terkini</h2>
+            <p class="text-mrt-grayText" data-i18n="news_desc">Informasi terbaru seputar MRT Jakarta</p>
+          </div>
+          <a href="#" class="hidden md:inline-flex items-center gap-1 text-mrt-blue font-medium text-sm hover:underline">
+            <span data-i18n="news_link">Lihat Semua</span> <span class="iconify" data-icon="mdi:arrow-right" data-width="16"></span>
+          </a>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <article class="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition group">
+            <div class="h-48 bg-gradient-to-br from-blue-100 to-blue-50 flex items-center justify-center">
+              <span class="iconify text-mrt-blue/30" data-icon="mdi:train" data-width="80"></span>
+            </div>
+            <div class="p-5">
+              <div class="text-xs text-mrt-grayText mb-2">12 Juni 2025</div>
+              <h3 class="font-semibold text-mrt-dark group-hover:text-mrt-blue transition mb-2 line-clamp-2" data-i18n="news1_title">MRT Jakarta Tingkatkan Frekuensi Kereta pada Jam Sibuk</h3>
+              <p class="text-sm text-mrt-grayText line-clamp-2" data-i18n="news1_desc">Untuk mengakomodasi peningkatan jumlah penumpang, MRT Jakarta menambah frekuensi perjalanan kereta...</p>
+            </div>
+          </article>
+          <article class="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition group">
+            <div class="h-48 bg-gradient-to-br from-green-100 to-green-50 flex items-center justify-center">
+              <span class="iconify text-mrt-green/30" data-icon="mdi:shield-check" data-width="80"></span>
+            </div>
+            <div class="p-5">
+              <div class="text-xs text-mrt-grayText mb-2">8 Juni 2025</div>
+              <h3 class="font-semibold text-mrt-dark group-hover:text-mrt-blue transition mb-2 line-clamp-2" data-i18n="news2_title">Program Keselamatan Baru Diluncurkan di Seluruh Stasiun</h3>
+              <p class="text-sm text-mrt-grayText line-clamp-2" data-i18n="news2_desc">MRT Jakarta meluncurkan program keselamatan terbaru untuk memastikan keamanan seluruh penumpang...</p>
+            </div>
+          </article>
+          <article class="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition group">
+            <div class="h-48 bg-gradient-to-br from-emerald-100 to-teal-50 flex items-center justify-center">
+              <span class="iconify text-emerald-400/30" data-icon="mdi:leaf" data-width="80"></span>
+            </div>
+            <div class="p-5">
+              <div class="text-xs text-mrt-grayText mb-2">3 Juni 2025</div>
+              <h3 class="font-semibold text-mrt-dark group-hover:text-mrt-blue transition mb-2 line-clamp-2" data-i18n="news3_title">MRT Jakarta Raih Penghargaan Transportasi Berkelanjutan</h3>
+              <p class="text-sm text-mrt-grayText line-clamp-2" data-i18n="news3_desc">Penghargaan ini diberikan atas komitmen MRT Jakarta dalam mengurangi emisi karbon dan mendukung...</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== TENTANG PAGE ==================== -->
+  <div id="page-tentang" class="hidden">
+    <section class="hero-bg text-white py-16 md:py-20">
+      <div class="max-w-7xl mx-auto px-4 md:px-8 relative z-10">
+        <nav class="breadcrumb flex items-center gap-2 text-white/60 text-sm mb-6">
+          <a href="#" onclick="showPage('home')" class="hover:text-white transition" data-i18n="bc_home">Beranda</a>
+          <span class="iconify" data-icon="mdi:chevron-right" data-width="14"></span>
+          <span class="text-white" data-i18n="bc_tentang">Tentang MRT Jakarta</span>
+        </nav>
+        <h1 class="text-3xl md:text-5xl font-bold mb-4" data-i18n="tentang_hero_title">Tentang MRT Jakarta</h1>
+        <p class="text-white/80 max-w-3xl text-base md:text-lg leading-relaxed" data-i18n="tentang_hero_desc">PT MRT Jakarta menilai bahwa Tata Kelola Perusahaan yang Baik (Good Corporate Governance/GCG) merupakan salah satu unsur penting dalam pengembangan sebuah perusahaan. Hal tersebut menjadi bagian yang tak terpisahkan dari praktik bisnis demi mewujudkan kelangsungan usaha. Kesadaran untuk mengimplementasikan sistem Tata Kelola Perusahaan yang Baik menjadi hal krusial dan fundamental guna melindungi kepentingan perusahaan dan pemegang saham. Perusahaan melalui jajaran Dewan Komisaris, Direksi, dan segenap insan Perusahaan berkomitmen untuk melaksanakan prinsip-prinsip GCG dengan berlandaskan pada nilai-nilai pokok yang tertuang dalam Budaya Kerja Perusahaan.</p>
+      </div>
+    </section>
+
+    <div class="bg-white border-b border-gray-200 sticky top-16 z-30">
+      <div class="max-w-7xl mx-auto px-4 md:px-8">
+        <div class="flex gap-0 overflow-x-auto">
+          <button onclick="switchTab('visi')" class="tab-btn active px-5 py-4 text-sm font-medium whitespace-nowrap" data-tab="visi" data-i18n="tab_visimisi">Visi & Misi</button>
+          <button onclick="switchTab('nilai')" class="tab-btn px-5 py-4 text-sm font-medium text-mrt-grayText whitespace-nowrap" data-tab="nilai" data-i18n="tab_nilai">Nilai ICAN</button>
+          <button onclick="switchTab('sejarah')" class="tab-btn px-5 py-4 text-sm font-medium text-mrt-grayText whitespace-nowrap" data-tab="sejarah" data-i18n="tab_sejarah">Sejarah</button>
+          <button onclick="switchTab('manajemen')" class="tab-btn px-5 py-4 text-sm font-medium text-mrt-grayText whitespace-nowrap" data-tab="manajemen" data-i18n="tab_manajemen">Manajemen</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="py-12 bg-mrt-gray min-h-[60vh]">
+      <div class="max-w-7xl mx-auto px-4 md:px-8">
+
+        <!-- VISI & MISI -->
+        <div id="tab-visi" class="tab-content active">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div class="bg-white rounded-2xl p-8 shadow-sm">
+              <div class="flex items-center gap-3 mb-6">
+                <div class="w-12 h-12 bg-mrt-blue rounded-xl flex items-center justify-center">
+                  <span class="iconify text-white" data-icon="mdi:eye-outline" data-width="24"></span>
+                </div>
+                <h2 class="text-2xl font-bold text-mrt-dark" data-i18n="visi_label">Visi</h2>
+              </div>
+              <div class="border-l-4 border-mrt-blue pl-5">
+                <p class="text-mrt-grayText leading-relaxed text-base" data-i18n="visi_text">Menjadi perusahaan transportasi publik yang berkualitas dunia, menjadi pendorong pertumbuhan ekonomi, dan meningkatkan kualitas hidup masyarakat Jakarta melalui penyediaan layanan transportasi yang terintegrasi, aman, nyaman, dan berkelanjutan.</p>
+              </div>
+              <div class="mt-8 grid grid-cols-3 gap-4">
+                <div class="text-center p-4 bg-mrt-bluePale rounded-xl">
+                  <span class="iconify text-mrt-blue mx-auto mb-2" data-icon="mdi:earth" data-width="28"></span>
+                  <div class="text-xs font-medium text-mrt-dark" data-i18n="visi_tag1">Kelas Dunia</div>
+                </div>
+                <div class="text-center p-4 bg-mrt-bluePale rounded-xl">
+                  <span class="iconify text-mrt-blue mx-auto mb-2" data-icon="mdi:trending-up" data-width="28"></span>
+                  <div class="text-xs font-medium text-mrt-dark" data-i18n="visi_tag2">Pertumbuhan</div>
+                </div>
+                <div class="text-center p-4 bg-mrt-greenPale rounded-xl">
+                  <span class="iconify text-mrt-green mx-auto mb-2" data-icon="mdi:heart-outline" data-width="28"></span>
+                  <div class="text-xs font-medium text-mrt-dark" data-i18n="visi_tag3">Kualitas Hidup</div>
+                </div>
+              </div>
+            </div>
+            <div class="bg-white rounded-2xl p-8 shadow-sm">
+              <div class="flex items-center gap-3 mb-6">
+                <div class="w-12 h-12 bg-mrt-green rounded-xl flex items-center justify-center">
+                  <span class="iconify text-white" data-icon="mdi:target" data-width="24"></span>
+                </div>
+                <h2 class="text-2xl font-bold text-mrt-dark" data-i18n="misi_label">Misi</h2>
+              </div>
+              <div class="space-y-4">
+                <div class="flex gap-3"><div class="w-7 h-7 bg-mrt-blue/10 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5"><span class="text-mrt-blue text-xs font-bold">1</span></div><p class="text-mrt-grayText leading-relaxed text-sm" data-i18n="misi_1">Mengembangkan dan mengoperasikan sistem transportasi publik yang terintegrasi dengan moda transportasi lainnya.</p></div>
+                <div class="flex gap-3"><div class="w-7 h-7 bg-mrt-blue/10 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5"><span class="text-mrt-blue text-xs font-bold">2</span></div><p class="text-mrt-grayText leading-relaxed text-sm" data-i18n="misi_2">Menyediakan layanan transportasi yang aman, nyaman, tepat waktu, dan terjangkau bagi seluruh lapisan masyarakat.</p></div>
+                <div class="flex gap-3"><div class="w-7 h-7 bg-mrt-green/10 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5"><span class="text-mrt-green text-xs font-bold">3</span></div><p class="text-mrt-grayText leading-relaxed text-sm" data-i18n="misi_3">Mendorong pertumbuhan ekonomi dan pembangunan kota yang berkelanjutan melalui pengembangan kawasan sepanjang koridor MRT.</p></div>
+                <div class="flex gap-3"><div class="w-7 h-7 bg-mrt-green/10 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5"><span class="text-mrt-green text-xs font-bold">4</span></div><p class="text-mrt-grayText leading-relaxed text-sm" data-i18n="misi_4">Mengelola perusahaan secara profesional dengan tata kelola yang baik (good corporate governance).</p></div>
+                <div class="flex gap-3"><div class="w-7 h-7 bg-mrt-blue/10 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5"><span class="text-mrt-blue text-xs font-bold">5</span></div><p class="text-mrt-grayText leading-relaxed text-sm" data-i18n="misi_5">Mengembangkan sumber daya manusia yang kompeten dan berintegritas tinggi.</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- NILAI ICAN -->
+        <div id="tab-nilai" class="tab-content">
+          <div class="text-center mb-10">
+            <h2 class="text-2xl md:text-3xl font-bold text-mrt-dark mb-3" data-i18n="ican_title">Nilai-Nilai ICAN</h2>
+            <p class="text-mrt-grayText max-w-2xl mx-auto" data-i18n="ican_desc">PT MRT Jakarta menjunjung tinggi empat nilai utama yang menjadi fondasi dalam setiap aspek operasional dan pelayanan.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="value-card bg-white rounded-2xl p-7 shadow-sm text-center">
+              <div class="w-16 h-16 bg-gradient-to-br from-blue-600 to-blue-700 rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-lg shadow-blue-500/20"><span class="iconify text-white" data-icon="mdi:shield-check" data-width="32"></span></div>
+              <h3 class="text-lg font-bold text-mrt-dark mb-1">Integrity</h3>
+              <p class="text-xs text-mrt-blue font-medium uppercase tracking-widest mb-3" data-i18n="ican_i_sub">Integritas</p>
+              <p class="text-sm text-mrt-grayText leading-relaxed" data-i18n="ican_i_desc">Menjunjung tinggi kejujuran, konsistensi antara perkataan dan perbuatan, serta berpegang teguh pada prinsip-prinsip etika dalam setiap tindakan.</p>
+            </div>
+            <div class="value-card bg-white rounded-2xl p-7 shadow-sm text-center">
+              <div class="w-16 h-16 bg-gradient-to-br from-green-600 to-green-700 rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-lg shadow-green-500/20"><span class="iconify text-white" data-icon="mdi:account-heart" data-width="32"></span></div>
+              <h3 class="text-lg font-bold text-mrt-dark mb-1">Customer Focus</h3>
+              <p class="text-xs text-mrt-green font-medium uppercase tracking-widest mb-3" data-i18n="ican_c_sub">Fokus Pelanggan</p>
+              <p class="text-sm text-mrt-grayText leading-relaxed" data-i18n="ican_c_desc">Selalu mengutamakan kepuasan pelanggan dalam setiap keputusan dan tindakan, serta berkomitmen memberikan pelayanan terbaik.</p>
+            </div>
+            <div class="value-card bg-white rounded-2xl p-7 shadow-sm text-center">
+              <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-lg shadow-blue-500/20"><span class="iconify text-white" data-icon="mdi:link-variant" data-width="32"></span></div>
+              <h3 class="text-lg font-bold text-mrt-dark mb-1">Alignment</h3>
+              <p class="text-xs text-mrt-blue font-medium uppercase tracking-widest mb-3" data-i18n="ican_a_sub">Keselarasan</p>
+              <p class="text-sm text-mrt-grayText leading-relaxed" data-i18n="ican_a_desc">Menjaga keselarasan antara tujuan perusahaan dengan tindakan individu, serta membangun sinergi di antara seluruh pemangku kepentingan.</p>
+            </div>
+            <div class="value-card bg-white rounded-2xl p-7 shadow-sm text-center">
+              <div class="w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-lg shadow-green-500/20"><span class="iconify text-white" data-icon="mdi:sprout" data-width="32"></span></div>
+              <h3 class="text-lg font-bold text-mrt-dark mb-1">Nurture</h3>
+              <p class="text-xs text-mrt-green font-medium uppercase tracking-widest mb-3" data-i18n="ican_n_sub">Membina</p>
+              <p class="text-sm text-mrt-grayText leading-relaxed" data-i18n="ican_n_desc">Membina dan mengembangkan potensi sumber daya manusia serta lingkungan untuk pertumbuhan berkelanjutan perusahaan.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- SEJARAH -->
+        <div id="tab-sejarah" class="tab-content">
+          <div class="bg-white rounded-2xl p-8 md:p-10 shadow-sm">
+            <div class="flex items-center gap-3 mb-8">
+              <div class="w-12 h-12 bg-mrt-blue rounded-xl flex items-center justify-center"><span class="iconify text-white" data-icon="mdi:history" data-width="24"></span></div>
+              <div>
+                <h2 class="text-2xl font-bold text-mrt-dark" data-i18n="sej_title">Sejarah MRT Jakarta</h2>
+                <p class="text-sm text-mrt-grayText" data-i18n="sej_sub">Perjalanan panjang menuju transportasi modern Jakarta</p>
+              </div>
+            </div>
+            <div class="relative border-l-2 border-gray-200 ml-4 md:ml-8 pl-8 space-y-10">
+              <div class="timeline-item relative"><div class="text-sm font-bold text-mrt-blue mb-1">1985 - 1990</div><h3 class="font-semibold text-mrt-dark mb-2" data-i18n="sej_1t">Studi Awal & Perencanaan</h3><p class="text-sm text-mrt-grayText leading-relaxed" data-i18n="sej_1d">Pemerintah DKI Jakarta mulai melakukan studi kelayakan untuk pembangunan sistem transportasi massal berbasis rel. Beberapa konsultan internasional dilibatkan untuk menyusun master plan transportasi ibu kota.</p></div>
+              <div class="timeline-item relative"><div class="text-sm font-bold text-mrt-blue mb-1">2005</div><h3 class="font-semibold text-mrt-dark mb-2" data-i18n="sej_2t">Pembentukan Badan Pelaksana</h3><p class="text-sm text-mrt-grayText leading-relaxed" data-i18n="sej_2d">Badan Pelaksana Pembangunan MRT Jakarta dibentuk melalui Peraturan Daerah DKI Jakarta No. 9 Tahun 2005 sebagai lembaga yang bertanggung jawab atas perencanaan dan pembangunan proyek MRT.</p></div>
+              <div class="timeline-item relative"><div class="text-sm font-bold text-mrt-green mb-1">2008</div><h3 class="font-semibold text-mrt-dark mb-2" data-i18n="sej_3t">Pembiayaan & Perjanjian Pinjaman</h3><p class="text-sm text-mrt-grayText leading-relaxed" data-i18n="sej_3d">Perjanjian pinjaman antara Pemerintah Indonesia dan Japan International Cooperation Agency (JICA) ditandatangani untuk membiayai pembangunan fase pertama MRT Jakarta.</p></div>
+              <div class="timeline-item relative"><div class="text-sm font-bold text-mrt-blue mb-1">2013</div><h3 class="font-semibold text-mrt-dark mb-2" data-i18n="sej_4t">Pelaksanaan Konstruksi Dimulai</h3><p class="text-sm text-mrt-grayText leading-relaxed" data-i18n="sej_4d">Konstruksi fisik fase pertama (Lebak Bulus - Bundaran HI) resmi dimulai. Proyek ini meliputi pembangunan jalur bawah tanah sepanjang 9,2 km dan jalur layang sepanjang 6,5 km dengan total 13 stasiun.</p></div>
+              <div class="timeline-item relative"><div class="text-sm font-bold text-mrt-green mb-1">2017</div><h3 class="font-semibold text-mrt-dark mb-2" data-i18n="sej_5t">PT MRT Jakarta Berdiri</h3><p class="text-sm text-mrt-grayText leading-relaxed" data-i18n="sej_5d">PT MRT Jakarta (Perseroda) resmi didirikan sebagai Badan Usaha Milik Daerah yang akan mengoperasikan dan mengelola sistem MRT Jakarta.</p></div>
+              <div class="timeline-item relative"><div class="text-sm font-bold text-mrt-blue mb-1" data-i18n="sej_6date">24 Maret 2019</div><h3 class="font-semibold text-mrt-dark mb-2" data-i18n="sej_6t">Peresmian Operasional Fase 1</h3><p class="text-sm text-mrt-grayText leading-relaxed" data-i18n="sej_6d">MRT Jakarta fase pertama (Lebak Bulus - Bundaran HI) diresmikan oleh Presiden Republik Indonesia Joko Widodo. Ini menjadi tonggak sejarah transportasi publik modern di Indonesia dengan sistem kereta bawah tanah pertama.</p></div>
+              <div class="timeline-item relative"><div class="text-sm font-bold text-mrt-green mb-1" data-i18n="sej_7date">2020 - Sekarang</div><h3 class="font-semibold text-mrt-dark mb-2" data-i18n="sej_7t">Pengembangan Fase 2 & Ekspansi</h3><p class="text-sm text-mrt-grayText leading-relaxed" data-i18n="sej_7d">Konstruksi fase 2 (Bundaran HI - Kota) sedang berlangsung, memperpanjang jalur hingga ke kawasan Kota Tua. Perencanaan fase-fase selanjutnya terus dilakukan untuk membentuk jaringan MRT yang komprehensif di seluruh Jakarta.</p></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MANAJEMEN -->
+        <div id="tab-manajemen" class="tab-content">
+          <div class="text-center mb-10">
+            <h2 class="text-2xl md:text-3xl font-bold text-mrt-dark mb-3" data-i18n="mgmt_title">Manajemen Perusahaan</h2>
+            <p class="text-mrt-grayText max-w-2xl mx-auto" data-i18n="mgmt_desc">Dipimpin oleh para profesional berpengalaman yang berkomitmen mengembangkan transportasi publik Jakarta.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="bg-white rounded-2xl p-6 shadow-sm text-center">
+              <div class="w-20 h-20 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full mx-auto mb-4 flex items-center justify-center"><span class="iconify text-white" data-icon="mdi:account" data-width="40"></span></div>
+              <h3 class="font-semibold text-mrt-dark" data-i18n="mgmt_1_name">Direktur Utama</h3>
+              <p class="text-xs text-mrt-blue font-medium mt-1" data-i18n="mgmt_1_role">Presiden Direktur</p>
+              <p class="text-sm text-mrt-grayText mt-3" data-i18n="mgmt_1_desc">Memimpin arah strategis perusahaan dan bertanggung jawab atas keseluruhan operasional PT MRT Jakarta.</p>
+            </div>
+            <div class="bg-white rounded-2xl p-6 shadow-sm text-center">
+              <div class="w-20 h-20 bg-gradient-to-br from-green-400 to-green-600 rounded-full mx-auto mb-4 flex items-center justify-center"><span class="iconify text-white" data-icon="mdi:account" data-width="40"></span></div>
+              <h3 class="font-semibold text-mrt-dark" data-i18n="mgmt_2_name">Direktur Operasi</h3>
+              <p class="text-xs text-mrt-green font-medium mt-1" data-i18n="mgmt_2_role">Operasional & Keselamatan</p>
+              <p class="text-sm text-mrt-grayText mt-3" data-i18n="mgmt_2_desc">Mengawasi seluruh aspek operasional kereta dan memastikan standar keselamatan tertinggi.</p>
+            </div>
+            <div class="bg-white rounded-2xl p-6 shadow-sm text-center">
+              <div class="w-20 h-20 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full mx-auto mb-4 flex items-center justify-center"><span class="iconify text-white" data-icon="mdi:account" data-width="40"></span></div>
+              <h3 class="font-semibold text-mrt-dark" data-i18n="mgmt_3_name">Direktur Keuangan</h3>
+              <p class="text-xs text-mrt-blue font-medium mt-1" data-i18n="mgmt_3_role">Keuangan & Perencanaan</p>
+              <p class="text-sm text-mrt-grayText mt-3" data-i18n="mgmt_3_desc">Mengelola keuangan perusahaan dan merencanakan strategi pengembangan bisnis jangka panjang.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-mrt-dark text-white">
+    <div class="max-w-7xl mx-auto px-4 md:px-8 py-12 md:py-16">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+        <div>
+          <div class="flex items-center gap-3 mb-5">
+            <img src="Logo-MRT-Jakarta.png" alt="MRT Jakarta" class="h-10 w-auto object-contain brightness-0 invert">
+          </div>
+          <p class="text-sm text-gray-400 leading-relaxed mb-5" data-i18n="footer_brand_desc">PT MRT Jakarta (Perseroda) menyediakan layanan transportasi publik modern yang terintegrasi untuk warga Jakarta dan sekitarnya.</p>
+          <!-- Social Media — Replace # with your actual links -->
+          <div class="flex items-center gap-2">
+            <a href="#" target="_blank" rel="noopener" class="w-9 h-9 bg-white/10 rounded-lg flex items-center justify-center hover:bg-mrt-blue transition" title="Facebook"><span class="iconify" data-icon="mdi:facebook" data-width="18"></span></a>
+            <a href="#" target="_blank" rel="noopener" class="w-9 h-9 bg-white/10 rounded-lg flex items-center justify-center hover:bg-mrt-blue transition" title="X"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+            <a href="#" target="_blank" rel="noopener" class="w-9 h-9 bg-white/10 rounded-lg flex items-center justify-center hover:bg-mrt-blue transition" title="Threads"><span class="iconify" data-icon="simple-icons:threads" data-width="16"></span></a>
+            <a href="#" target="_blank" rel="noopener" class="w-9 h-9 bg-white/10 rounded-lg flex items-center justify-center hover:bg-mrt-blue transition" title="Instagram"><span class="iconify" data-icon="mdi:instagram" data-width="18"></span></a>
+            <a href="#" target="_blank" rel="noopener" class="w-9 h-9 bg-white/10 rounded-lg flex items-center justify-center hover:bg-mrt-blue transition" title="YouTube"><span class="iconify" data-icon="mdi:youtube" data-width="18"></span></a>
+          </div>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-5 text-sm uppercase tracking-wider" data-i18n="footer_links">Tautan Cepat</h4>
+          <ul class="space-y-3">
+            <li><a href="#" onclick="showPage('home')" class="text-sm text-gray-400 hover:text-white transition flex items-center gap-2"><span class="iconify" data-icon="mdi:chevron-right" data-width="14"></span><span data-i18n="footer_link_home">Beranda</span></a></li>
+            <li><a href="#" onclick="showPage('tentang')" class="text-sm text-gray-400 hover:text-white transition flex items-center gap-2"><span class="iconify" data-icon="mdi:chevron-right" data-width="14"></span><span data-i18n="footer_link_tentang">Tentang Kami</span></a></li>
+            <li><a href="#" class="text-sm text-gray-400 hover:text-white transition flex items-center gap-2"><span class="iconify" data-icon="mdi:chevron-right" data-width="14"></span><span data-i18n="nav_layanan">Layanan Pelanggan</span></a></li>
+            <!-- Replace # with your actual link -->
+            <li><a href="#" class="text-sm text-gray-400 hover:text-white transition flex items-center gap-2"><span class="iconify" data-icon="mdi:chevron-right" data-width="14"></span><span data-i18n="nav_bisnis">Bisnis</span></a></li>
+            <!-- Replace # with your actual link -->
+            <li><a href="#" class="text-sm text-gray-400 hover:text-white transition flex items-center gap-2"><span class="iconify" data-icon="mdi:chevron-right" data-width="14"></span><span data-i18n="nav_hubungi">Hubungi Kami</span></a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-5 text-sm uppercase tracking-wider" data-i18n="footer_services">Layanan</h4>
+          <ul class="space-y-3">
+            <li><a href="#" class="text-sm text-gray-400 hover:text-white transition flex items-center gap-2"><span class="iconify" data-icon="mdi:chevron-right" data-width="14"></span><span data-i18n="dd_peta">Peta Rute</span></a></li>
+            <li><a href="#" class="text-sm text-gray-400 hover:text-white transition flex items-center gap-2"><span class="iconify" data-icon="mdi:chevron-right" data-width="14"></span><span data-i18n="dd_jadwal">Jadwal Operasional</span></a></li>
+            <li><a href="#" class="text-sm text-gray-400 hover:text-white transition flex items-center gap-2"><span class="iconify" data-icon="mdi:chevron-right" data-width="14"></span><span data-i18n="dd_tarif">Tarif</span></a></li>
+            <li><a href="#" class="text-sm text-gray-400 hover:text-white transition flex items-center gap-2"><span class="iconify" data-icon="mdi:chevron-right" data-width="14"></span><span data-i18n="footer_kmt">Kartu Multi Trip</span></a></li>
+            <li><a href="#" class="text-sm text-gray-400 hover:text-white transition flex items-center gap-2"><span class="iconify" data-icon="mdi:chevron-right" data-width="14"></span><span data-i18n="footer_facility">Facilities & Aksesibilitas</span></a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-5 text-sm uppercase tracking-wider" data-i18n="footer_contact">Kontak</h4>
+          <div class="space-y-4">
+            <div class="flex gap-3"><span class="iconify text-mrt-green flex-shrink-0 mt-0.5" data-icon="mdi:map-marker" data-width="18"></span><p class="text-sm text-gray-400" data-i18n="footer_address">Jl. Kebon Melati No. 2-4, Kec. Menteng, Kota Jakarta Pusat, DKI Jakarta 10310</p></div>
+            <div class="flex gap-3"><span class="iconify text-mrt-green flex-shrink-0 mt-0.5" data-icon="mdi:phone" data-width="18"></span><p class="text-sm text-gray-400">(021) 8088 8888</p></div>
+            <div class="flex gap-3"><span class="iconify text-mrt-green flex-shrink-0 mt-0.5" data-icon="mdi:email" data-width="18"></span><p class="text-sm text-gray-400">info@mrtpemberitaan.co.id</p></div>
+            <div class="flex gap-3"><span class="iconify text-mrt-green flex-shrink-0 mt-0.5" data-icon="mdi:clock-outline" data-width="18"></span><p class="text-sm text-gray-400" data-i18n="footer_hours">Layanan Pelanggan: 05:00 - 23:00 WIB</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="border-t border-white/10">
+      <div class="max-w-7xl mx-auto px-4 md:px-8 py-5 flex flex-col md:flex-row items-center justify-between gap-3">
+        <p class="text-xs text-gray-500" data-i18n="footer_copy">© 2025 PT MRT Jakarta (Perseroda). Seluruh hak cipta dilindungi.</p>
+        <div class="flex items-center gap-4">
+          <a href="#" class="text-xs text-gray-500 hover:text-white transition" data-i18n="footer_privacy">Kebijakan Privasi</a>
+          <a href="#" class="text-xs text-gray-500 hover:text-white transition" data-i18n="footer_terms">Syarat & Ketentuan</a>
+          <a href="#" class="text-xs text-gray-500 hover:text-white transition" data-i18n="footer_sitemap">Peta Situs</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    const translations = {
+      id: {
+        nav_tentang: "Tentang", nav_layanan: "Layanan Pelanggan", nav_bisnis: "Bisnis", nav_hubungi: "Hubungi Kami",
+        dd_visimisi: "Visi & Misi", dd_nilai: "Nilai ICAN", dd_sejarah: "Sejarah", dd_manajemen: "Manajemen",
+        dd_peta: "Peta Rute", dd_jadwal: "Jadwal Operasional", dd_tarif: "Tarif",
+        dd_tender: "Tender & Pengadaan", dd_kemitraan: "Kemitraan", dd_iklan: "Iklan & Sponsorship",
+        hero_status: "Operasional Normal", hero_title1: "Melayani Jakarta", hero_title2: "dengan Transportasi Modern",
+        hero_desc: "Moda Raya Terpadu Jakarta menyediakan layanan transportasi publik yang aman, nyaman, dan terpercaya untuk seluruh warga Jakarta.",
+        hero_btn1: "Tentang Kami", hero_btn2: "Peta Rute",
+        stat_stasiun: "Stasiun Aktif", stat_rute: "Panjang Rute", stat_penumpang: "Penumpang/Hari", stat_operasi: "Jam Operasional",
+        layanan_title: "Layanan Kami", layanan_desc: "Temukan informasi yang Anda butuhkan tentang layanan MRT Jakarta",
+        svc_peta_title: "Peta Rute", svc_peta_desc: "Lihat peta rute lengkap MRT Jakarta dan stasiun-stasiunnya.",
+        svc_jadwal_title: "Jadwal Operasional", svc_jadwal_desc: "Informasi jadwal keberangkatan dan kedatangan kereta.",
+        svc_tarif_title: "Tarif & Pembayaran", svc_tarif_desc: "Cek tarif perjalanan dan metode pembayaran yang tersedia.",
+        svc_help_title: "Pusat Bantuan", svc_help_desc: "Pertanyaan umum dan panduan penggunaan MRT Jakarta.",
+        news_title: "Berita Terkini", news_desc: "Informasi terbaru seputar MRT Jakarta", news_link: "Lihat Semua",
+        news1_title: "MRT Jakarta Tingkatkan Frekuensi Kereta pada Jam Sibuk", news1_desc: "Untuk mengakomodasi peningkatan jumlah penumpang, MRT Jakarta menambah frekuensi perjalanan kereta...",
+        news2_title: "Program Keselamatan Baru Diluncurkan di Seluruh Stasiun", news2_desc: "MRT Jakarta meluncurkan program keselamatan terbaru untuk memastikan keamanan seluruh penumpang...",
+        news3_title: "MRT Jakarta Raih Penghargaan Transportasi Berkelanjutan", news3_desc: "Penghargaan ini diberikan atas komitmen MRT Jakarta dalam mengurangi emisi karbon dan mendukung...",
+        bc_home: "Beranda", bc_tentang: "Tentang MRT Jakarta",
+        tentang_hero_title: "Tentang MRT Jakarta",
+        tentang_hero_desc: "PT MRT Jakarta menilai bahwa Tata Kelola Perusahaan yang Baik (Good Corporate Governance/GCG) merupakan salah satu unsur penting dalam pengembangan sebuah perusahaan. Hal tersebut menjadi bagian yang tak terpisahkan dari praktik bisnis demi mewujudkan kelangsungan usaha. Kesadaran untuk mengimplementasikan sistem Tata Kelola Perusahaan yang Baik menjadi hal krusial dan fundamental guna melindungi kepentingan perusahaan dan pemegang saham. Perusahaan melalui jajaran Dewan Komisaris, Direksi, dan segenap insan Perusahaan berkomitmen untuk melaksanakan prinsip-prinsip GCG dengan berlandaskan pada nilai-nilai pokok yang tertuang dalam Budaya Kerja Perusahaan.",
+        tab_visimisi: "Visi & Misi", tab_nilai: "Nilai ICAN", tab_sejarah: "Sejarah", tab_manajemen: "Manajemen",
+        visi_label: "Visi", visi_text: "Menjadi perusahaan transportasi publik yang berkualitas dunia, menjadi pendorong pertumbuhan ekonomi, dan meningkatkan kualitas hidup masyarakat Jakarta melalui penyediaan layanan transportasi yang terintegrasi, aman, nyaman, dan berkelanjutan.",
+        visi_tag1: "Kelas Dunia", visi_tag2: "Pertumbuhan", visi_tag3: "Kualitas Hidup",
+        misi_label: "Misi",
+        misi_1: "Mengembangkan dan mengoperasikan sistem transportasi publik yang terintegrasi dengan moda transportasi lainnya.",
+        misi_2: "Menyediakan layanan transportasi yang aman, nyaman, tepat waktu, dan terjangkau bagi seluruh lapisan masyarakat.",
+        misi_3: "Mendorong pertumbuhan ekonomi dan pembangunan kota yang berkelanjutan melalui pengembangan kawasan sepanjang koridor MRT.",
+        misi_4: "Mengelola perusahaan secara profesional dengan tata kelola yang baik (good corporate governance).",
+        misi_5: "Mengembangkan sumber daya manusia yang kompeten dan berintegritas tinggi.",
+        ican_title: "Nilai-Nilai ICAN", ican_desc: "PT MRT Jakarta menjunjung tinggi empat nilai utama yang menjadi fondasi dalam setiap aspek operasional dan pelayanan.",
+        ican_i_sub: "Integritas", ican_i_desc: "Menjunjung tinggi kejujuran, konsistensi antara perkataan dan perbuatan, serta berpegang teguh pada prinsip-prinsip etika dalam setiap tindakan.",
+        ican_c_sub: "Fokus Pelanggan", ican_c_desc: "Selalu mengutamakan kepuasan pelanggan dalam setiap keputusan dan tindakan, serta berkomitmen memberikan pelayanan terbaik.",
+        ican_a_sub: "Keselarasan", ican_a_desc: "Menjaga keselarasan antara tujuan perusahaan dengan tindakan individu, serta membangun sinergi di antara seluruh pemangku kepentingan.",
+        ican_n_sub: "Membina", ican_n_desc: "Membina dan mengembangkan potensi sumber daya manusia serta lingkungan untuk pertumbuhan berkelanjutan perusahaan.",
+        sej_title: "Sejarah MRT Jakarta", sej_sub: "Perjalanan panjang menuju transportasi modern Jakarta",
+        sej_1t: "Studi Awal & Perencanaan", sej_1d: "Pemerintah DKI Jakarta mulai melakukan studi kelayakan untuk pembangunan sistem transportasi massal berbasis rel. Beberapa konsultan internasional dilibatkan untuk menyusun master plan transportasi ibu kota.",
+        sej_2t: "Pembentukan Badan Pelaksana", sej_2d: "Badan Pelaksana Pembangunan MRT Jakarta dibentuk melalui Peraturan Daerah DKI Jakarta No. 9 Tahun 2005 sebagai lembaga yang bertanggung jawab atas perencanaan dan pembangunan proyek MRT.",
+        sej_3t: "Pembiayaan & Perjanjian Pinjaman", sej_3d: "Perjanjian pinjaman antara Pemerintah Indonesia dan Japan International Cooperation Agency (JICA) ditandatangani untuk membiayai pembangunan fase pertama MRT Jakarta.",
+        sej_4t: "Pelaksanaan Konstruksi Dimulai", sej_4d: "Konstruksi fisik fase pertama (Lebak Bulus - Bundaran HI) resmi dimulai. Proyek ini meliputi pembangunan jalur bawah tanah sepanjang 9,2 km dan jalur layang sepanjang 6,5 km dengan total 13 stasiun.",
+        sej_5t: "PT MRT Jakarta Berdiri", sej_5d: "PT MRT Jakarta (Perseroda) resmi didirikan sebagai Badan Usaha Milik Daerah yang akan mengoperasikan dan mengelola sistem MRT Jakarta.",
+        sej_6date: "24 Maret 2019", sej_6t: "Peresmian Operasional Fase 1", sej_6d: "MRT Jakarta fase pertama (Lebak Bulus - Bundaran HI) diresmikan oleh Presiden Republik Indonesia Joko Widodo. Ini menjadi tonggak sejarah transportasi publik modern di Indonesia dengan sistem kereta bawah tanah pertama.",
+        sej_7date: "2020 - Sekarang", sej_7t: "Pengembangan Fase 2 & Ekspansi", sej_7d: "Konstruksi fase 2 (Bundaran HI - Kota) sedang berlangsung, memperpanjang jalur hingga ke kawasan Kota Tua. Perencanaan fase-fase selanjutnya terus dilakukan untuk membentuk jaringan MRT yang komprehensif di seluruh Jakarta.",
+        mgmt_title: "Manajemen Perusahaan", mgmt_desc: "Dipimpin oleh para profesional berpengalaman yang berkomitmen mengembangkan transportasi publik Jakarta.",
+        mgmt_1_name: "Direktur Utama", mgmt_1_role: "Presiden Direktur", mgmt_1_desc: "Memimpin arah strategis perusahaan dan bertanggung jawab atas keseluruhan operasional PT MRT Jakarta.",
+        mgmt_2_name: "Direktur Operasi", mgmt_2_role: "Operasional & Keselamatan", mgmt_2_desc: "Mengawasi seluruh aspek operasional kereta dan memastikan standar keselamatan tertinggi.",
+        mgmt_3_name: "Direktur Keuangan", mgmt_3_role: "Keuangan & Perencanaan", mgmt_3_desc: "Mengelola keuangan perusahaan dan merencanakan strategi pengembangan bisnis jangka panjang.",
+        footer_brand_desc: "PT MRT Jakarta (Perseroda) menyediakan layanan transportasi publik modern yang terintegrasi untuk warga Jakarta dan sekitarnya.",
+        footer_links: "Tautan Cepat", footer_link_home: "Beranda", footer_link_tentang: "Tentang Kami",
+        footer_services: "Layanan", footer_kmt: "Kartu Multi Trip", footer_facility: "Facilities & Aksesibilitas",
+        footer_contact: "Kontak", footer_address: "Jl. Kebon Melati No. 2-4, Kec. Menteng, Kota Jakarta Pusat, DKI Jakarta 10310",
+        footer_hours: "Layanan Pelanggan: 05:00 - 23:00 WIB",
+        footer_copy: "© 2025 PT MRT Jakarta (Perseroda). Seluruh hak cipta dilindungi.",
+        footer_privacy: "Kebijakan Privasi", footer_terms: "Syarat & Ketentuan", footer_sitemap: "Peta Situs",
+      },
+      en: {
+        nav_tentang: "About", nav_layanan: "Customer Service", nav_bisnis: "Business", nav_hubungi: "Contact Us",
+        dd_visimisi: "Vision & Mission", dd_nilai: "ICAN Values", dd_sejarah: "History", dd_manajemen: "Management",
+        dd_peta: "Route Map", dd_jadwal: "Operating Schedule", dd_tarif: "Fares",
+        dd_tender: "Tenders & Procurement", dd_kemitraan: "Partnership", dd_iklan: "Advertising & Sponsorship",
+        hero_status: "Normal Operations", hero_title1: "Serving Jakarta", hero_title2: "with Modern Transportation",
+        hero_desc: "Jakarta Moda Raya Terpadu provides safe, comfortable, and reliable public transportation services for all Jakarta residents.",
+        hero_btn1: "About Us", hero_btn2: "Route Map",
+        stat_stasiun: "Active Stations", stat_rute: "Route Length", stat_penumpang: "Passengers/Day", stat_operasi: "Operating Hours",
+        layanan_title: "Our Services", layanan_desc: "Find the information you need about MRT Jakarta services",
+        svc_peta_title: "Route Map", svc_peta_desc: "View the complete MRT Jakarta route map and all stations.",
+        svc_jadwal_title: "Operating Schedule", svc_jadwal_desc: "Information on train departure and arrival schedules.",
+        svc_tarif_title: "Fares & Payment", svc_tarif_desc: "Check travel fares and available payment methods.",
+        svc_help_title: "Help Center", svc_help_desc: "Frequently asked questions and MRT Jakarta usage guide.",
+        news_title: "Latest News", news_desc: "Latest information about MRT Jakarta", news_link: "View All",
+        news1_title: "MRT Jakarta Increases Train Frequency During Peak Hours", news1_desc: "To accommodate the growing number of passengers, MRT Jakarta has increased train trip frequency...",
+        news2_title: "New Safety Program Launched Across All Stations", news2_desc: "MRT Jakarta has launched a new safety program to ensure the security of all passengers...",
+        news3_title: "MRT Jakarta Receives Sustainable Transport Award", news3_desc: "This award recognizes MRT Jakarta's commitment to reducing carbon emissions and supporting...",
+        bc_home: "Home", bc_tentang: "About MRT Jakarta",
+        tentang_hero_title: "About MRT Jakarta",
+        tentang_hero_desc: "PT MRT Jakarta considers that Good Corporate Governance (GCG) is one of the essential elements in the development of a company. This is an inseparable part of business practices to ensure business sustainability. The awareness of implementing a Good Corporate Governance system has become a crucial and fundamental matter to protect the interests of the company and its shareholders. Through the Board of Commissioners, the Board of Directors, and all employees, the company is committed to carrying out GCG principles based on the core values enshrined in the Company's Work Culture.",
+        tab_visimisi: "Vision & Mission", tab_nilai: "ICAN Values", tab_sejarah: "History", tab_manajemen: "Management",
+        visi_label: "Vision", visi_text: "To become a world-class public transportation company, driving economic growth, and improving the quality of life of Jakarta's people through the provision of integrated, safe, comfortable, and sustainable transportation services.",
+        visi_tag1: "World Class", visi_tag2: "Growth", visi_tag3: "Quality of Life",
+        misi_label: "Mission",
+        misi_1: "To develop and operate a public transportation system integrated with other transportation modes.",
+        misi_2: "To provide safe, comfortable, punctual, and affordable transportation services for all levels of society.",
+        misi_3: "To drive economic growth and sustainable urban development through the development of areas along the MRT corridor.",
+        misi_4: "To manage the company professionally with good corporate governance.",
+        misi_5: "To develop competent and highly integrity human resources.",
+        ican_title: "ICAN Values", ican_desc: "PT MRT Jakarta upholds four core values that form the foundation in every aspect of operations and services.",
+        ican_i_sub: "Integrity", ican_i_desc: "Upholding honesty, consistency between words and actions, and adhering to ethical principles in every action.",
+        ican_c_sub: "Customer Focus", ican_c_desc: "Always prioritizing customer satisfaction in every decision and action, and committed to providing the best service.",
+        ican_a_sub: "Alignment", ican_a_desc: "Maintaining alignment between company goals and individual actions, and building synergy among all stakeholders.",
+        ican_n_sub: "Nurture", ican_n_desc: "Nurturing and developing human resource potential and the environment for sustainable company growth.",
+        sej_title: "History of MRT Jakarta", sej_sub: "The long journey towards modern transportation in Jakarta",
+        sej_1t: "Initial Studies & Planning", sej_1d: "The DKI Jakarta government began conducting feasibility studies for the construction of a rail-based mass transportation system. Several international consultants were involved in drafting the capital's transportation master plan.",
+        sej_2t: "Establishment of Implementing Body", sej_2d: "The MRT Jakarta Development Implementing Body was established through DKI Jakarta Regional Regulation No. 9 of 2005 as the agency responsible for planning and constructing the MRT project.",
+        sej_3t: "Financing & Loan Agreement", sej_3d: "A loan agreement between the Indonesian Government and the Japan International Cooperation Agency (JICA) was signed to finance the first phase of MRT Jakarta construction.",
+        sej_4t: "Construction Begins", sej_4d: "Physical construction of the first phase (Lebak Bulus - Bundaran HI) officially began. This project includes 9.2 km of underground tracks and 6.5 km of elevated tracks with a total of 13 stations.",
+        sej_5t: "PT MRT Jakarta Established", sej_5d: "PT MRT Jakarta (Perseroda) was officially established as a Regional Government-Owned Enterprise to operate and manage the MRT Jakarta system.",
+        sej_6date: "March 24, 2019", sej_6t: "Inauguration of Phase 1 Operations", sej_6d: "MRT Jakarta's first phase (Lebak Bulus - Bundaran HI) was inaugurated by the President of the Republic of Indonesia, Joko Widodo. This marks a milestone in modern public transportation in Indonesia with the first underground railway system.",
+        sej_7date: "2020 - Present", sej_7t: "Phase 2 Development & Expansion", sej_7d: "Construction of Phase 2 (Bundaran HI - Kota) is underway, extending the line to the Kota Tua area. Planning for subsequent phases continues to create a comprehensive MRT network throughout Jakarta.",
+        mgmt_title: "Company Management", mgmt_desc: "Led by experienced professionals committed to developing Jakarta's public transportation.",
+        mgmt_1_name: "President Director", mgmt_1_role: "President Director", mgmt_1_desc: "Leads the strategic direction of the company and is responsible for the overall operations of PT MRT Jakarta.",
+        mgmt_2_name: "Operations Director", mgmt_2_role: "Operations & Safety", mgmt_2_desc: "Oversees all aspects of train operations and ensures the highest safety standards.",
+        mgmt_3_name: "Finance Director", mgmt_3_role: "Finance & Planning", mgmt_3_desc: "Manages the company's finances and plans long-term business development strategies.",
+        footer_brand_desc: "PT MRT Jakarta (Perseroda) provides integrated modern public transportation services for Jakarta residents and surrounding areas.",
+        footer_links: "Quick Links", footer_link_home: "Home", footer_link_tentang: "About Us",
+        footer_services: "Services", footer_kmt: "Multi Trip Card", footer_facility: "Facilities & Accessibility",
+        footer_contact: "Contact", footer_address: "Jl. Kebon Melati No. 2-4, Menteng District, Central Jakarta City, DKI Jakarta 10310",
+        footer_hours: "Customer Service: 05:00 - 23:00 WIB",
+        footer_copy: "© 2025 PT MRT Jakarta (Perseroda). All rights reserved.",
+        footer_privacy: "Privacy Policy", footer_terms: "Terms & Conditions", footer_sitemap: "Sitemap",
+      }
+    };
+
+    let currentLang = 'id';
+
+    function setLang(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      // Desktop buttons
+      document.getElementById('lang-id').classList.toggle('active-lang', lang === 'id');
+      document.getElementById('lang-id').classList.toggle('text-mrt-grayText', lang !== 'id');
+      document.getElementById('lang-en').classList.toggle('active-lang', lang === 'en');
+      document.getElementById('lang-en').classList.toggle('text-mrt-grayText', lang !== 'en');
+      // Mobile buttons
+      document.querySelectorAll('.lang-btn-mob').forEach(btn => {
+        const isTarget = btn.getAttribute('data-mob-lang') === lang;
+        btn.classList.toggle('active-lang', isTarget);
+        btn.classList.toggle('text-mrt-grayText', !isTarget);
+      });
+      // Text
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (translations[lang] && translations[lang][key]) el.textContent = translations[lang][key];
+      });
+      document.title = lang === 'id'
+        ? 'MRT Jakarta - Moda Raya Terpadu Jakarta'
+        : 'MRT Jakarta - Integrated Mass Rapid Transit Jakarta';
+    }
+
+    function showPage(page) {
+      document.getElementById('page-home').classList.add('hidden');
+      document.getElementById('page-tentang').classList.add('hidden');
+      document.getElementById('page-' + page).classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (page === 'tentang') switchTab('visi');
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(btn => { btn.classList.remove('active'); btn.classList.add('text-mrt-grayText'); });
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      const btn = document.querySelector(`.tab-btn[data-tab="${tabName}"]`);
+      if (btn) { btn.classList.add('active'); btn.classList.remove('text-mrt-grayText'); }
+      const content = document.getElementById('tab-' + tabName);
+      if (content) content.classList.add('active');
+    }
+
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobileMenu');
+      const overlay = document.getElementById('mobileOverlay');
+      menu.classList.toggle('open');
+      overlay.classList.toggle('open');
+      document.body.style.overflow = menu.classList.contains('open') ? 'hidden' : '';
+    }
+
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('mouseenter', function() {
+        const m = this.querySelector('.dropdown-menu');
+        if (m) { m.style.display = 'block'; setTimeout(() => { m.style.opacity = '1'; m.style.transform = 'translateY(0)'; }, 10); }
+      });
+      item.addEventListener('mouseleave', function() {
+        const m = this.querySelector('.dropdown-menu');
+        if (m) { m.style.opacity = '0'; m.style.transform = 'translateY(-8px)'; setTimeout(() => { m.style.display = 'none'; }, 250); }
+      });
+    });
+  </script>
+
+</body>
+</html>
